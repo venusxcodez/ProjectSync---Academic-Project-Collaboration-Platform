@@ -1,0 +1,149 @@
+<div class="container-fluid py-4">
+  <h2 class="fw-bold mb-4">
+    <i class="bi bi-speedometer2 me-2"></i>Dashboard
+  </h2>
+
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+  <div *ngIf="!loading && !error" class="row g-3">
+    <!-- Stat Cards -->
+    <div class="col-sm-6 col-xl-4">
+      <div class="card border-0 shadow-sm h-100" style="border-left: 4px solid #0d6efd!important;">
+        <div class="card-body d-flex align-items-center gap-3">
+          <div class="rounded-circle bg-primary bg-opacity-10 p-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="#0d6efd" class="bi bi-folder2-open" viewBox="0 0 16 16">
+              <path d="M1 3.5A1.5 1.5 0 0 1 2.5 2h2.764c.958 0 1.76.56 2.091 1.356l.355.844H14.5A1.5 1.5 0 0 1 16 5.5v7a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 1 12.5v-9z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-muted small">Total Projects</div>
+            <div class="fs-2 fw-bold text-primary">{{ stats.totalProjects }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body d-flex align-items-center gap-3">
+          <div class="rounded-circle bg-info bg-opacity-10 p-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="#0dcaf0" class="bi bi-list-task" viewBox="0 0 16 16">
+              <path fill-rule="evenodd" d="M2 2.5a.5.5 0 0 0-.5.5v1a.5.5 0 0 0 .5.5h1a.5.5 0 0 0 .5-.5V3a.5.5 0 0 0-.5-.5H2zM3 3H2v1h1V3z"/>
+              <path d="M5 3.5a.5.5 0 0 1 .5-.5h9a.5.5 0 0 1 0 1h-9a.5.5 0 0 1-.5-.5zM5.5 7a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1h-9zm0 4a.5.5 0 0 0 0 1h9a.5.5 0 0 0 0-1h-9z"/>
+              <path fill-rule="evenodd" d="M1.5 7a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5H2a.5.5 0 0 1-.5-.5V7zM2 7h1v1H2V7zm-.5 3.5a.5.5 0 0 1 .5-.5h1a.5.5 0 0 1 .5.5v1a.5.5 0 0 1-.5.5H2a.5.5 0 0 1-.5-.5v-1zM2 11h1v1H2v-1z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-muted small">Total Tasks</div>
+            <div class="fs-2 fw-bold text-info">{{ stats.totalTasks }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body d-flex align-items-center gap-3">
+          <div class="rounded-circle bg-success bg-opacity-10 p-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="#198754" class="bi bi-check-circle" viewBox="0 0 16 16">
+              <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14zm0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16z"/>
+              <path d="M10.97 4.97a.235.235 0 0 0-.02.022L7.477 9.417 5.384 7.323a.75.75 0 0 0-1.06 1.06L6.97 11.03a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 0 0-1.071-1.05z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-muted small">Completed Tasks</div>
+            <div class="fs-2 fw-bold text-success">{{ stats.completedTasks }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body d-flex align-items-center gap-3">
+          <div class="rounded-circle bg-warning bg-opacity-10 p-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="#ffc107" class="bi bi-hourglass-split" viewBox="0 0 16 16">
+              <path d="M2.5 15a.5.5 0 1 1 0-1h1v-1a4.5 4.5 0 0 1 2.557-4.06c.29-.139.443-.377.443-.59v-.7c0-.213-.154-.451-.443-.59A4.5 4.5 0 0 1 3.5 3V2h-1a.5.5 0 0 1 0-1h11a.5.5 0 0 1 0 1h-1v1a4.5 4.5 0 0 1-2.557 4.06c-.29.139-.443.377-.443.59v.7c0 .213.154.451.443.59A4.5 4.5 0 0 1 12.5 13v1h1a.5.5 0 0 1 0 1h-11z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-muted small">Pending Tasks</div>
+            <div class="fs-2 fw-bold text-warning">{{ stats.pendingTasks }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body d-flex align-items-center gap-3">
+          <div class="rounded-circle bg-danger bg-opacity-10 p-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="#dc3545" class="bi bi-arrow-repeat" viewBox="0 0 16 16">
+              <path d="M11.534 7h3.932a.25.25 0 0 1 .192.41l-1.966 2.36a.25.25 0 0 1-.384 0l-1.966-2.36a.25.25 0 0 1 .192-.41zm-11 2h3.932a.25.25 0 0 0 .192-.41L2.692 6.23a.25.25 0 0 0-.384 0L.342 8.59A.25.25 0 0 0 .534 9z"/>
+              <path fill-rule="evenodd" d="M8 3c-1.552 0-2.94.707-3.857 1.818a.5.5 0 1 1-.771-.636A6.002 6.002 0 0 1 13.917 7H12.9A5.002 5.002 0 0 0 8 3zM3.1 9a5.002 5.002 0 0 0 7.757 2.997a.5.5 0 1 1 .771.636A6.002 6.002 0 0 1 2.083 9H3.1z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-muted small">In Progress</div>
+            <div class="fs-2 fw-bold text-danger">{{ stats.inProgressTasks }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-4">
+      <div class="card border-0 shadow-sm h-100">
+        <div class="card-body d-flex align-items-center gap-3">
+          <div class="rounded-circle bg-secondary bg-opacity-10 p-3">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" fill="#6c757d" class="bi bi-bar-chart-fill" viewBox="0 0 16 16">
+              <path d="M1 11a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v3a1 1 0 0 1-1 1H2a1 1 0 0 1-1-1v-3zm5-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v7a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V7zm5-5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-2a1 1 0 0 1-1-1V2z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="text-muted small">Overall Completion</div>
+            <div class="fs-2 fw-bold text-secondary">{{ stats.overallCompletion }}%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress bar summary -->
+    <div class="col-12 mt-4">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <h5 class="card-title mb-3">Task Breakdown</h5>
+          <div class="mb-2 d-flex justify-content-between">
+            <span>Completed</span>
+            <span class="text-success fw-semibold">{{ stats.completedTasks }}</span>
+          </div>
+          <div class="progress mb-3" style="height: 22px;">
+            <div class="progress-bar bg-success"
+              [style.width.%]="stats.totalTasks ? (stats.completedTasks / stats.totalTasks * 100) : 0"
+              role="progressbar">
+              {{ stats.totalTasks ? (stats.completedTasks / stats.totalTasks * 100 | number:'1.0-0') : 0 }}%
+            </div>
+            <div class="progress-bar bg-warning"
+              [style.width.%]="stats.totalTasks ? (stats.inProgressTasks / stats.totalTasks * 100) : 0">
+            </div>
+            <div class="progress-bar bg-danger"
+              [style.width.%]="stats.totalTasks ? (stats.pendingTasks / stats.totalTasks * 100) : 0">
+            </div>
+          </div>
+          <div class="d-flex gap-3 small">
+            <span><span class="badge bg-success">●</span> Completed</span>
+            <span><span class="badge bg-warning">●</span> In Progress</span>
+            <span><span class="badge bg-danger">●</span> Pending</span>
+          </div>
+
+          <hr>
+          <h6 class="mb-3">Task Status Bar Chart</h6>
+          <canvas #statusBarChart style="max-height:280px;"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

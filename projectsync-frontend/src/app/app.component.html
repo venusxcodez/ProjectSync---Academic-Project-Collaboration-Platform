@@ -1,0 +1,66 @@
+﻿<div class="app-shell d-flex vh-100">
+  <header class="mobile-topbar d-none">
+    <button class="btn btn-outline-secondary btn-icon" type="button" aria-label="Toggle menu" (click)="toggleSidebar()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" /></svg>
+    </button>
+    <div class="mobile-title">ProjectSync</div>
+  </header>
+
+  <div class="mobile-overlay" *ngIf="isSidebarOpen" (click)="closeSidebar()"></div>
+
+  <!-- Sidebar -->
+  <nav class="app-sidebar d-flex flex-column flex-shrink-0 p-3 text-white" [class.is-open]="isSidebarOpen">
+    <a class="brand d-flex align-items-center mb-4 text-white text-decoration-none" routerLink="/dashboard">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" focusable="false">
+          <path d="M6 8h8" />
+          <path d="M11 5l4 3-4 3" />
+          <path d="M18 16h-8" />
+          <path d="M13 13l-4 3 4 3" />
+          <path d="M7.5 8a7 7 0 0 0 0 8" />
+          <path d="M16.5 8a7 7 0 0 1 0 8" />
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <span class="brand-title"><span class="brand-title-main">Project</span><span class="brand-title-accent">Sync</span></span>
+      </span>
+    </a>
+    <hr class="sidebar-divider my-1">
+    <ul class="nav nav-pills flex-column mb-auto gap-1">
+      <li class="nav-item">
+        <a routerLink="/dashboard" routerLinkActive="active"
+          (click)="closeSidebarOnMobile()"
+          class="nav-link text-white d-flex align-items-center gap-2 py-2 px-3 rounded-3">
+          Dashboard
+        </a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/projects" routerLinkActive="active"
+          (click)="closeSidebarOnMobile()"
+          class="nav-link text-white d-flex align-items-center gap-2 py-2 px-3 rounded-3">
+          Projects
+        </a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/members" routerLinkActive="active"
+          (click)="closeSidebarOnMobile()"
+          class="nav-link text-white d-flex align-items-center gap-2 py-2 px-3 rounded-3">
+          Members
+        </a>
+      </li>
+      <li class="nav-item">
+        <a routerLink="/analytics" routerLinkActive="active"
+          (click)="closeSidebarOnMobile()"
+          class="nav-link text-white d-flex align-items-center gap-2 py-2 px-3 rounded-3">
+          Analytics
+        </a>
+      </li>
+    </ul>
+    <hr class="sidebar-divider my-2">
+    <div class="text-white-50 small px-2">Academic Collaboration Platform</div>
+  </nav>
+  <!-- Main Content -->
+  <main class="app-main flex-grow-1 overflow-auto">
+    <router-outlet></router-outlet>
+  </main>
+</div>

@@ -1,0 +1,75 @@
+<div class="container-fluid py-4">
+  <!-- Toast Notifications -->
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+    <div *ngFor="let t of toasts" class="toast show align-items-center text-white border-0 mb-2"
+      [ngClass]="'bg-' + t.type" role="alert">
+      <div class="d-flex">
+        <div class="toast-body">{{ t.message }}</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="dismissToast(t)"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">Members</h2>
+    <button class="btn btn-primary btn-label-icon" (click)="openCreate()">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="8.5" cy="7" r="4" /><path d="M20 8v6M17 11h6" /></svg>
+      <span>Add Member</span>
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+  </div>
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+  <!-- Form Modal -->
+  <div *ngIf="showForm" class="modal d-block" tabindex="-1" style="background:rgba(0,0,0,0.5)">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" (ngSubmit)="save()">
+        <div class="modal-header">
+          <h5 class="modal-title">Add Member</h5>
+          <button type="button" class="btn-close" (click)="cancel()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Name *</label>
+            <input class="form-control" name="name" [(ngModel)]="form.name" placeholder="Full name" autofocus />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Email *</label>
+            <input type="email" class="form-control" name="email" [(ngModel)]="form.email" placeholder="email@example.com" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cancel()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Member</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div *ngIf="!loading" class="card border-0 shadow-sm">
+    <div class="card-body p-0">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>#</th>
+            <th>Name</th>
+            <th>Email</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let m of members; let i = index">
+            <td>{{ i + 1 }}</td>
+            <td class="fw-semibold">{{ m.name }}</td>
+            <td>{{ m.email }}</td>
+          </tr>
+          <tr *ngIf="members.length === 0">
+            <td colspan="3" class="text-center text-muted py-4">No members found. Add the first member!</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

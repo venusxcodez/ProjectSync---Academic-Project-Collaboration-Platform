@@ -1,0 +1,276 @@
+<div class="container-fluid py-4" *ngIf="project as p">
+  <!-- Toast Notifications -->
+  <div class="position-fixed bottom-0 end-0 p-3" style="z-index:9999">
+    <div *ngFor="let t of toasts" class="toast show align-items-center text-white border-0 mb-2"
+      [ngClass]="'bg-' + t.type" role="alert">
+      <div class="d-flex">
+        <div class="toast-body">{{ t.message }}</div>
+        <button type="button" class="btn-close btn-close-white me-2 m-auto" (click)="dismissToast(t)"></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="fw-bold mb-0">Project Details</h2>
+    <a class="btn btn-outline-secondary" routerLink="/projects">Back to Projects</a>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-5"><div class="spinner-border text-primary"></div></div>
+  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+  <div *ngIf="!loading" class="row g-4">
+
+    <!-- Project Info Card -->
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-body">
+          <h4 class="card-title mb-2">{{ p.name }}</h4>
+          <p class="text-muted mb-3">{{ p.description || 'No description provided.' }}</p>
+          <div class="row">
+            <div class="col-md-3"><strong>Start:</strong> {{ p.startDate | date:'mediumDate' }}</div>
+            <div class="col-md-3"><strong>Deadline:</strong> {{ p.deadline | date:'mediumDate' }}</div>
+            <div class="col-md-6">
+              <strong>Progress:</strong>
+              <div class="progress mt-1" style="height:10px;">
+                <div class="progress-bar bg-success" [style.width.%]="completionPercent"></div>
+              </div>
+              <small class="text-muted">{{ completionPercent }}% complete</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project Members -->
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+          <span class="fw-semibold">Project Members</span>
+          <button class="btn btn-sm btn-primary btn-label-icon" (click)="openAddMember()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="8.5" cy="7" r="4" /><path d="M20 8v6M17 11h6" /></svg>
+            <span>Assign Member</span>
+          </button>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-striped mb-0">
+            <thead class="table-light">
+              <tr><th class="ps-3">Name</th><th>Email</th><th>Role</th></tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let pm of projectMembers">
+                <td class="ps-3 fw-semibold">{{ pm.memberName }}</td>
+                <td>{{ pm.email }}</td>
+                <td><span class="badge" [ngClass]="pm.role === 'Lead' ? 'bg-primary' : 'bg-secondary'">{{ pm.role }}</span></td>
+              </tr>
+              <tr *ngIf="projectMembers.length === 0">
+                <td colspan="3" class="text-center text-muted py-3">No members assigned.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tasks -->
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+          <span class="fw-semibold">Tasks</span>
+          <button class="btn btn-sm btn-primary btn-label-icon" (click)="openTaskForm()">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            <span>Create Task</span>
+          </button>
+        </div>
+        <div class="card-body p-0">
+          <table class="table table-hover mb-0">
+            <thead class="table-light">
+              <tr>
+                <th class="ps-3">Task Title</th>
+                <th>Assigned To</th>
+                <th>Status</th>
+                <th>Due Date</th>
+                <th style="width:200px">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let t of tasks">
+                <td class="ps-3">{{ t.title }}</td>
+                <td>{{ t.assignedMemberName || 'Unassigned' }}</td>
+                <td>
+                  <span class="badge"
+                    [ngClass]="t.status === 'Completed' ? 'bg-success' : t.status === 'In Progress' ? 'bg-warning text-dark' : 'bg-secondary'">
+                    {{ t.status }}
+                  </span>
+                </td>
+                <td>{{ t.dueDate | date:'mediumDate' }}</td>
+                <td>
+                  <div class="d-flex gap-1 flex-wrap">
+                    <button class="btn btn-sm btn-outline-primary btn-label-icon" [disabled]="!canAdvance(t)" (click)="advanceStatus(t)">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7" /><path d="M21 3v9h-9" /></svg>
+                      <span>Update Status</span>
+                    </button>
+                    <button class="btn btn-sm btn-outline-dark btn-label-icon" (click)="openLogForm(t.taskId)">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+                      <span>Add Log</span>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger btn-icon" aria-label="Delete" title="Delete" (click)="deleteTask(t.taskId)">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 11v6M14 11v6" /></svg>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+              <tr *ngIf="tasks.length === 0">
+                <td colspan="5" class="text-center text-muted py-3">No tasks yet.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Project Activity Logs -->
+    <div class="col-12">
+      <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
+          <span class="fw-semibold">Project Activity Logs</span>
+          <button class="btn btn-sm btn-outline-secondary" (click)="toggleActivityLogs()">
+            {{ showActivityLogs ? 'Hide Logs' : 'View Logs' }}
+          </button>
+        </div>
+        <div *ngIf="showActivityLogs">
+          <div *ngIf="logsLoading" class="text-center py-3">
+            <div class="spinner-border spinner-border-sm text-secondary"></div>
+          </div>
+          <ul class="list-group list-group-flush" *ngIf="!logsLoading">
+            <li class="list-group-item py-3" *ngFor="let log of allLogs">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <span class="badge bg-light text-dark border me-2">{{ log.taskTitle }}</span>
+                  <span>{{ log.message }}</span>
+                </div>
+                <small class="text-muted ms-3 text-nowrap">{{ log.createdDate | date:'short' }}</small>
+              </div>
+            </li>
+            <li class="list-group-item text-center text-muted py-3" *ngIf="allLogs.length === 0">
+              No activity logs yet.
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end row -->
+
+  <!-- Assign Member Modal -->
+  <div *ngIf="showAddMember" class="modal d-block" style="background:rgba(0,0,0,0.45)">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" (ngSubmit)="saveMember()">
+        <div class="modal-header">
+          <h5 class="modal-title">Assign Member to Project</h5>
+          <button type="button" class="btn-close" (click)="cancelAllModals()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Member</label>
+            <select class="form-select" name="memberId" [(ngModel)]="memberForm.memberId" autofocus>
+              <option [value]="0" disabled>Select member</option>
+              <option *ngFor="let m of availableMembers" [value]="m.memberId">{{ m.name }} ({{ m.email }})</option>
+            </select>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Role</label>
+            <select class="form-select" name="role" [(ngModel)]="memberForm.role">
+              <option value="Lead">Lead</option>
+              <option value="Member">Member</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cancelAllModals()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Assign</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Create Task Modal -->
+  <div *ngIf="showTaskForm" class="modal d-block" style="background:rgba(0,0,0,0.45)">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" (ngSubmit)="saveTask()">
+        <div class="modal-header">
+          <h5 class="modal-title">Create Task</h5>
+          <button type="button" class="btn-close" (click)="cancelAllModals()"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Title *</label>
+            <input class="form-control" name="title" [(ngModel)]="taskForm.title" placeholder="Task title" autofocus />
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Description</label>
+            <textarea class="form-control" name="description" rows="3" [(ngModel)]="taskForm.description"></textarea>
+          </div>
+          <div class="row g-2">
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Assign To</label>
+              <select class="form-select" name="assignedTo" [(ngModel)]="taskForm.assignedTo">
+                <option [ngValue]="null">Unassigned</option>
+                <option *ngFor="let pm of projectMembers" [ngValue]="pm.memberId">{{ pm.memberName }}</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-semibold">Due Date</label>
+              <input type="date" class="form-control" name="dueDate" [(ngModel)]="taskForm.dueDate" />
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cancelAllModals()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add Log Modal -->
+  <div *ngIf="showLogForm" class="modal d-block" style="background:rgba(0,0,0,0.45)">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" (ngSubmit)="saveLog()">
+        <div class="modal-header">
+          <h5 class="modal-title">Add Task Log</h5>
+          <button type="button" class="btn-close" (click)="cancelAllModals()"></button>
+        </div>
+        <div class="modal-body">
+          <label class="form-label fw-semibold">Log Message *</label>
+          <textarea class="form-control" name="message" rows="3" [(ngModel)]="logForm.message"
+            placeholder="Describe the progress or update..." autofocus></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cancelAllModals()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Add Log</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div *ngIf="showConfirmModal" class="modal d-block" style="background:rgba(0,0,0,0.5)" tabindex="-1"
+    (keydown.enter)="onConfirmEnter($event)">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" (ngSubmit)="executeConfirm()">
+        <div class="modal-header">
+          <h5 class="modal-title">Confirm Deletion</h5>
+          <button type="button" class="btn-close" (click)="cancelConfirm()"></button>
+        </div>
+        <div class="modal-body">
+          <p class="mb-0">{{ confirmMessage }}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" (click)="cancelConfirm()">Cancel</button>
+          <button type="submit" class="btn btn-danger" autofocus>Delete</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+</div>
